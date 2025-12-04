@@ -1,0 +1,206 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum AccountType {
+  SAVINGS
+  CURRENT
+  LOAN
+}
+
+enum AccountStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum MainAccountCategory {
+  ASSETS
+  LIABILITIES
+  CAPITAL
+  INCOME
+  EXPENSES
+}
+
+enum PostingType {
+  DEPOSIT
+  WITHDRAWAL
+}
+
+enum BusinessStatus {
+  OPEN
+  CLOSED
+}
+
+// Models
+model Branch {
+  id              String            @id @default(uuid())
+  name            String
+  code            String            @unique
+  createdAt       DateTime          @default(now())
+  users           User[]
+  customerAccounts CustomerAccount[]
+  glAccounts      GLAccount[]
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  fullName     String
+  email        String
+  phoneNumber  String
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id])
+  teller       Teller?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([username])
+}
+
+model Teller {
+  id            String    @id @default(uuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id])
+  tillAccountId String    @unique
+  tillAccount   GLAccount @relation(fields: [tillAccountId], references: [id])
+  assignedAt    DateTime  @default(now())
+}
+
+model Customer {
+  id          String            @id @default(uuid())
+  customerId  String            @unique
+  name        String
+  address     String
+  phoneNumber String
+  email       String
+  gender      String
+  accounts    CustomerAccount[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([customerId])
+}
+
+model CustomerAccount {
+  id              String        @id @default(uuid())
+  accountNumber   String        @unique
+  customerId      String
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  accountName     String
+  branchId        String
+  branch          Branch        @relation(fields: [branchId], references: [id])
+  accountType     AccountType
+  status          AccountStatus @default(ACTIVE)
+  balance         Decimal       @default(0) @db.Decimal(18, 2)
+  linkedAccountId String?
+  loanAmount      Decimal?      @db.Decimal(18, 2)
+  loanTerms       String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([accountNumber])
+  @@index([customerId])
+}
+
+model GLCategory {
+  id                  String              @id @default(uuid())
+  name                String
+  mainAccountCategory MainAccountCategory
+  description         String
+  accounts            GLAccount[]
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+}
+
+model GLAccount {
+  id         String     @id @default(uuid())
+  code       String     @unique
+  name       String
+  categoryId String
+  category   GLCategory @relation(fields: [categoryId], references: [id])
+  branchId   String
+  branch     Branch     @relation(fields: [branchId], references: [id])
+  balance    Decimal    @default(0) @db.Decimal(18, 2)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  teller     Teller?
+
+  @@index([code])
+  @@index([categoryId])
+}
+
+model GLPosting {
+  id              String   @id @default(uuid())
+  debitAccountId  String
+  creditAccountId String
+  amount          Decimal  @db.Decimal(18, 2)
+  debitNarration  String
+  creditNarration String
+  transactionDate DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  @@index([transactionDate])
+  @@index([debitAccountId])
+  @@index([creditAccountId])
+}
+
+model TellerPosting {
+  id                String      @id @default(uuid())
+  customerAccountId String
+  tillAccountId     String
+  postingType       PostingType
+  amount            Decimal     @db.Decimal(18, 2)
+  narration         String
+  transactionDate   DateTime    @default(now())
+  createdAt         DateTime    @default(now())
+
+  @@index([transactionDate])
+  @@index([customerAccountId])
+  @@index([tillAccountId])
+}
+
+model SavingsAccountConfig {
+  id                         String   @id @default(uuid())
+  creditInterestRate         Decimal  @db.Decimal(10, 6)
+  minimumBalance             Decimal  @db.Decimal(18, 2)
+  interestExpenseGLAccountId String
+  updatedAt                  DateTime @updatedAt
+}
+
+model CurrentAccountConfig {
+  id                         String   @id @default(uuid())
+  creditInterestRate         Decimal  @db.Decimal(10, 6)
+  minimumBalance             Decimal  @db.Decimal(18, 2)
+  interestExpenseGLAccountId String
+  cot                        Decimal  @db.Decimal(10, 6)
+  cotIncomeGLAccountId       String
+  updatedAt                  DateTime @updatedAt
+}
+
+model LoanAccountConfig {
+  id                        String   @id @default(uuid())
+  debitInterestRate         Decimal  @db.Decimal(10, 6)
+  interestIncomeGLAccountId String
+  updatedAt                 DateTime @updatedAt
+}
+
+model BusinessDay {
+  id           String         @id @default(uuid())
+  businessDate DateTime       @unique
+  status       BusinessStatus
+  openedAt     DateTime?
+  closedAt     DateTime?
+
+  @@index([businessDate])
+  @@index([status])
+}

@@ -1,36 +1,126 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Core Banking System
+
+A comprehensive banking management system built with Next.js, TypeScript, Prisma, and PostgreSQL.
+
+## Features
+
+- User Management with authentication
+- Customer Account Management (Savings, Current, Loan)
+- General Ledger Operations
+- Teller Posting System
+- End-of-Day Processing (Interest & COT calculations)
+- Financial Reports (P&L, Balance Sheet, Trial Balance)
+
+## Tech Stack
+
+- **Framework**: Next.js 14+ with TypeScript (App Router)
+- **Frontend**: React with Server Components, Tailwind CSS, shadcn/ui
+- **Backend**: Next.js API Routes / Server Actions
+- **Database**: PostgreSQL
+- **ORM**: Prisma
+- **Authentication**: NextAuth.js with bcrypt
+- **Email**: Nodemailer
+- **Testing**: Jest for unit tests, fast-check for property-based testing
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ (currently using v18.20.7)
+- PostgreSQL database (local or cloud)
+- npm or yarn
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Set up your database connection in `.env`:
+
+```env
+DATABASE_URL="postgresql://user:password@localhost:5432/core_banking?schema=public"
+```
+
+4. Run database migrations:
+
+```bash
+npx prisma migrate dev
+```
+
+5. Generate Prisma Client:
+
+```bash
+npx prisma generate
+```
+
+### Development
+
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Testing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run tests:
 
-## Learn More
+```bash
+npm test
+```
 
-To learn more about Next.js, take a look at the following resources:
+Run tests in watch mode:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run test:watch
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Database Schema
 
-## Deploy on Vercel
+The system includes the following main entities:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Branch**: Bank branches
+- **User**: System users with authentication
+- **Teller**: Users assigned to till accounts
+- **Customer**: Bank customers
+- **CustomerAccount**: Customer accounts (Savings, Current, Loan)
+- **GLCategory**: General Ledger categories
+- **GLAccount**: General Ledger accounts
+- **GLPosting**: GL transactions
+- **TellerPosting**: Teller transactions
+- **SavingsAccountConfig**: Savings account configuration
+- **CurrentAccountConfig**: Current account configuration
+- **LoanAccountConfig**: Loan account configuration
+- **BusinessDay**: Business day status tracking
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+.
+├── app/                    # Next.js app directory
+├── lib/                    # Utility functions and Prisma client
+├── prisma/                 # Database schema and migrations
+│   ├── schema.prisma      # Prisma schema definition
+│   └── migrations/        # Database migrations
+├── .env                   # Environment variables
+├── jest.config.js         # Jest configuration
+└── package.json           # Project dependencies
+```
+
+## Documentation
+
+For detailed requirements and design documentation, see:
+
+- [Requirements](.kiro/specs/core-banking-system/requirements.md)
+- [Design](.kiro/specs/core-banking-system/design.md)
+- [Tasks](.kiro/specs/core-banking-system/tasks.md)
+
+## License
+
+Private - All rights reserved
